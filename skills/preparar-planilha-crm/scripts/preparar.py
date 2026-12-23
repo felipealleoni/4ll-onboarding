@@ -10,6 +10,7 @@
 Nunca altera o arquivo original. Não usa internet. Lê .xlsx, .xlsm e .csv.
 """
 import csv, io, json, re, sys, unicodedata, zipfile
+from collections import Counter
 from datetime import date, datetime
 from pathlib import Path
 
@@ -52,6 +53,7 @@ TIPOS = {
     'tudo': ('Está tudo junto no mesmo arquivo', PESSOA + ['empresa', 'entrada', 'data', 'servicos', 'profissional', 'valor', 'primeira_visita', 'ultima_visita', 'visitas', 'total_gasto', 'interesse', 'valor_orcamento', 'situacao', 'motivo', 'responsavel'] + FIM),
 }
 SENSIVEL = re.compile(r'\b(cpf|rg|cnh|passaporte|senha|cartao|cvv|conta bancaria|pix|prontuario|diagnostico|doenca|alergia|medicamento|anamnese|cid|religiao)\b')
+PESSOAL = re.compile(r'\b(nome|cliente|clientes|paciente|aluno|contato|pessoa|responsavel|mae|pai|conjuge|endereco|rua|bairro|cep|documento|doc|telefone|fone|celular|email|nasc|nascimento|idade|obs|observacao|anotacao|quem)\b')
 LIMITES = {'nome': 120, 'telefone': 40, 'email': 200, 'profissional': 80}
 FORMATOS = {'DMA': 'dia/mês/ano', 'MDA': 'mês/dia/ano', 'AMD': 'ano-mês-dia'}
 HOJE = date.today()
@@ -289,9 +291,13 @@ def parece_dado(c):
     return '@' in c or bool(partes_data(c)) or len(re.sub(r'\D', '', c)) >= 8
 
 
+def sem_nomes(cab):
+    """A linha não parece ter nomes de coluna: pode ser a linha de uma pessoa, então o conteúdo não aparece."""
+    return len(sugerir(cab)) < 2 or any(parece_dado(c) for c in cab)
+
+
 def ver(arquivos, confirmado=False):
     out = []
-    conhecidos = {n for c in CAMPOS.values() for n in c[2].split('|')}
     for arq in arquivos:
         for aba, linhas in abrir(arq).items():
             if not linhas or all(vazia(l) for l in linhas):
@@ -300,8 +306,7 @@ def ver(arquivos, confirmado=False):
             cab = [texto(c) for c in linhas[h]]
             corpo = [l for l in linhas[h + 1:] if not vazia(l)]
             mapa = sugerir(cab)
-            # Sem nenhum nome conhecido, a linha pode ser de uma pessoa: não mostra o conteúdo.
-            esconde = not confirmado and not mapa and not any(sem_acento(c) in conhecidos for c in cab)
+            esconde = not confirmado and sem_nomes(cab)
             de = {i: c for c, i in mapa.items()}
             cols, datas = [], []
             for i, c in enumerate(cab):
@@ -318,12 +323,12 @@ def ver(arquivos, confirmado=False):
             out.append({'arquivo': str(Path(arq)), 'aba': aba, 'linha_cabecalho': h + 1, 'linhas': len(corpo), 'formato_data': f,
                         'nomes_repetidos': sorted({c for c in cab if c and cab.count(c) > 1 and not esconde and not parece_dado(c)}),
                         **({'atencao': 'Não reconheci os nomes das colunas. Pergunte se a planilha tem uma linha com esses nomes. Tem: rode de novo com --com-nomes. Não tem: peça para a pessoa pôr uma linha no topo.'} if esconde else {}),
-                        'colunas': cols, 'mapa_sugerido': {c: cab[i] for c, i in mapa.items()}})
+                        'colunas': cols, 'mapa_sugerido': {} if esconde else {c: cab[i] for c, i in mapa.items() if not parece_dado(cab[i])}})
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
 def valores(arq, aba, linha, coluna):
-    """Os valores que mais aparecem numa coluna de serviço, situação e afins. Coluna com dado de pessoa é recusada."""
+    """Os valores de uma coluna de serviço, situação e afins. Nas outras, só os que se repetem; com dado de pessoa, nada."""
     abas = abrir(arq)
     if aba not in abas:
         raise Erro(f'A planilha não tem a aba "{aba}". Abas: ' + ', '.join(abas))
@@ -335,12 +340,15 @@ def valores(arq, aba, linha, coluna):
     de = {i: c for c, i in sugerir(cab).items()}.get(i)
     vals = [texto(l[i]) for l in linhas[h + 1:] if i < len(l) and texto(l[i])]
     dif = set(vals)
-    pessoal = de in ('nome', 'telefone', 'email', 'nascimento', 'observacao', 'responsavel') or SENSIVEL.search(sem_acento(coluna)) or any(parece_dado(x) and not partes_data(x) for x in dif)
-    if pessoal or (de is None and len(dif) > 30):
+    livre = de in ('servicos', 'interesse', 'situacao', 'origem', 'etiquetas')
+    n = sem_acento(coluna)
+    if sem_nomes(cab) or SENSIVEL.search(n) or any(parece_dado(x) for x in dif) or not livre and (de or PESSOAL.search(n) or len(dif) > 30):
         raise Erro('Essa coluna pode ter dado de pessoa. Não mostro os valores.')
-    for v in sorted(dif, key=lambda x: -vals.count(x))[:60] if len(dif) <= 2000 else list(dif)[:60]:
-        print(f'{vals.count(v)}x {v[:80]}')
-    print(f'{len(dif)} valores diferentes')
+    conta = Counter(vals).most_common()
+    mostra = [(v, q) for v, q in conta if livre or q >= 3][:60]
+    for v, q in mostra:
+        print(f'{q}x {v[:80]}')
+    print(f'{len(dif)} valores diferentes' + (f', {len(dif) - len(mostra)} não mostrados' if len(mostra) < len(dif) else ''))
 
 
 # ---------- preparar
@@ -492,7 +500,7 @@ def preparar(arq_mapa, saida):
             if campo not in campos:
                 raise Erro(f'O modelo "{tipo}" não tem o campo "{campo}". Campos: ' + ', '.join(campos))
             if cab.count(col) != 1:
-                raise Erro(f'A coluna "{col}" ' + ('aparece mais de uma vez: dê nomes diferentes.' if col in cab else 'não existe. Colunas: ' + ', '.join(c for c in cab if c and not parece_dado(c))))
+                raise Erro(f'A coluna "{col}" ' + ('aparece mais de uma vez: dê nomes diferentes.' if col in cab else 'não existe nessa linha.' + ('' if sem_nomes(cab) else ' Colunas: ' + ', '.join(c for c in cab if c))))
             idx[campo] = cab.index(col)
         if 'nome' not in idx and 'telefone' not in idx:
             raise Erro('Falta ligar a coluna do nome ou a do telefone.')
