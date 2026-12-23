@@ -2,6 +2,8 @@
 """Adapta a planilha de outro sistema ao modelo de importação do CRM.
 
   python preparar.py ver ARQUIVO [ARQUIVO...]        mostra abas, colunas e a sugestão de mapa (dados mascarados)
+                                                     --com-nomes: a pessoa confirmou que a linha tem os nomes das colunas
+  python preparar.py valores ARQUIVO ABA LINHA COLUNA  lista os valores de uma coluna de serviço ou situação
   python preparar.py preparar mapa.json PASTA_SAIDA  gera a planilha pronta, a de linhas para conferir e o resumo
   python preparar.py modelos PASTA_SAIDA             gera as planilhas modelo em branco
 
@@ -17,18 +19,18 @@ from openpyxl.utils import get_column_letter
 
 # campo: (título no modelo, tipo, nomes parecidos em outros sistemas)
 CAMPOS = {
-    'nome': ('Nome', 'texto', 'nome|cliente|paciente|nome completo|nome do cliente|nome do paciente|contato|aluno|razao social'),
+    'nome': ('Nome', 'texto', 'nome|cliente|paciente|nome completo|nome do cliente|nome do paciente|contato|aluno|razao social|nome cli|nome cliente'),
     'telefone': ('Telefone', 'telefone', 'telefone|celular|whatsapp|fone|tel|telefone 1|telefone celular|numero|contato telefone|phone'),
     'email': ('E-mail', 'texto', 'e-mail|email|e mail|correio eletronico'),
     'nascimento': ('Nascimento', 'nascimento', 'nascimento|data de nascimento|dt nasc|dt nascimento|data nasc|aniversario'),
     'empresa': ('Empresa', 'texto', 'empresa|nome fantasia'),
     'entrada': ('Data de entrada', 'data', 'data de entrada|cadastro|data de cadastro|data do cadastro|dt cadastro|cliente desde|criado em|data de criacao|data do contato|data do orcamento'),
-    'data': ('Data', 'data', 'data|data do atendimento|data da venda|data da compra|data atendimento|data venda|dt venda|dt atendimento|data do pedido|data da consulta'),
+    'data': ('Data', 'data', 'data|data do atendimento|data da venda|data da compra|data atendimento|data venda|dt venda|dt atendimento|data do pedido|data da consulta|dt atend|data atend|dt compra'),
     'servicos': ('Serviços', 'servicos', 'servicos|servico|procedimento|procedimentos|produto|produtos|item|itens|descricao do servico|servico realizado|tratamento|mais feito'),
-    'profissional': ('Profissional', 'texto', 'profissional|atendente|medico|dentista|colaborador|executante|funcionario'),
-    'valor': ('Valor', 'valor', 'valor|valor pago|valor total|preco|total da venda|valor da venda|valor recebido|valor r'),
+    'profissional': ('Profissional', 'texto', 'profissional|atendente|medico|dentista|colaborador|executante|funcionario|prof'),
+    'valor': ('Valor', 'valor', 'valor|valor pago|valor total|preco|total da venda|valor da venda|valor recebido|valor r|vlr|vl|vlr total'),
     'primeira_visita': ('Primeira visita', 'data', 'primeira visita|primeiro atendimento|primeira compra|data da primeira compra'),
-    'ultima_visita': ('Última visita', 'data', 'ultima visita|ultimo atendimento|ultima compra|data da ultima compra|ultima consulta|dt ultima visita'),
+    'ultima_visita': ('Última visita', 'data', 'ultima visita|ultimo atendimento|ultima compra|data da ultima compra|ultima consulta|dt ultima visita|ult visita|ult compra'),
     'visitas': ('Visitas', 'inteiro', 'visitas|numero de visitas|qtd visitas|quantidade de visitas|atendimentos|qtd atendimentos|compras|qtd compras|numero de compras|frequencia'),
     'total_gasto': ('Total gasto', 'valor', 'total gasto|valor gasto|total comprado|faturamento|total de compras|total acumulado|ltv'),
     'interesse': ('Interesse', 'servicos', 'interesse|servico de interesse|produto de interesse|orcamento de'),
@@ -213,7 +215,7 @@ def ler_valor(v):
     return round(float(t), 2)
 
 
-def ler_telefone(v):
+def ler_telefone(v, ddd=''):
     """(telefone, aviso). Brasil sai como (11) 91234-5678; de fora mantém o +."""
     t = texto(v)
     if not t:
@@ -233,22 +235,24 @@ def ler_telefone(v):
     if len(d) == 10:
         return f'({d[:2]}) {d[2:6]}-{d[6:]}', None
     if len(d) in (8, 9):
-        return '', 'telefone sem DDD'
+        return ler_telefone(ddd + d) if re.fullmatch(r'[1-9]\d', ddd) else ('', 'telefone sem DDD')
     return '', 'telefone com quantidade errada de números'
 
 
 def limpar(t):
     # Texto que o Excel leria como fórmula perde o sinal da frente.
-    return re.sub(r'^[=@+\-\t]+', '', t).strip()
+    return re.sub(r'^[\s=@+\-]+', '', t).strip()
 
 
 def mascarar(campo, v):
     t = texto(v)
     if not t:
         return ''
-    if '@' in t:
+    if re.fullmatch(r'[^\s@;,]+@[^\s@;,]+', t):
         a, _, b = t.partition('@')
         return a[:1] + '***@' + b
+    if '@' in t:
+        return f'texto com {len(t)} letras'
     d = re.sub(r'\D', '', t)
     if campo == 'telefone' or (len(d) >= 8 and not partes_data(t) and ler_valor(v) is None) or re.fullmatch(r'\+?\d{8,}', t):
         return re.sub(r'\d(?=(?:\D*\d){2})', '#', t)
@@ -281,8 +285,13 @@ def sugerir(cab):
     return mapa
 
 
-def ver(arquivos):
+def parece_dado(c):
+    return '@' in c or bool(partes_data(c)) or len(re.sub(r'\D', '', c)) >= 8
+
+
+def ver(arquivos, confirmado=False):
     out = []
+    conhecidos = {n for c in CAMPOS.values() for n in c[2].split('|')}
     for arq in arquivos:
         for aba, linhas in abrir(arq).items():
             if not linhas or all(vazia(l) for l in linhas):
@@ -291,6 +300,8 @@ def ver(arquivos):
             cab = [texto(c) for c in linhas[h]]
             corpo = [l for l in linhas[h + 1:] if not vazia(l)]
             mapa = sugerir(cab)
+            # Sem nenhum nome conhecido, a linha pode ser de uma pessoa: não mostra o conteúdo.
+            esconde = not confirmado and not mapa and not any(sem_acento(c) in conhecidos for c in cab)
             de = {i: c for c, i in mapa.items()}
             cols, datas = [], []
             for i, c in enumerate(cab):
@@ -301,18 +312,40 @@ def ver(arquivos):
                 sens = bool(SENSIVEL.search(sem_acento(c)))
                 if campo and CAMPOS[campo][1] in ('data', 'nascimento'):
                     datas += vals
-                cols.append({'coluna': c or f'(sem nome, coluna {get_column_letter(i + 1)})', 'vira': campo, 'preenchidas': len(vals),
+                cols.append({'coluna': f'(coluna {get_column_letter(i + 1)}, nome escondido)' if c and (esconde or parece_dado(c)) else c or f'(sem nome, coluna {get_column_letter(i + 1)})', 'vira': campo, 'preenchidas': len(vals),
                              **({'sensivel': 'deixar de fora'} if sens else {'exemplos': list(dict.fromkeys(mascarar(campo, v) for v in vals[:40]))[:3]})})
             f = formato_das_datas(datas)
             out.append({'arquivo': str(Path(arq)), 'aba': aba, 'linha_cabecalho': h + 1, 'linhas': len(corpo), 'formato_data': f,
-                        'nomes_repetidos': sorted({c for c in cab if c and cab.count(c) > 1}),
+                        'nomes_repetidos': sorted({c for c in cab if c and cab.count(c) > 1 and not esconde and not parece_dado(c)}),
+                        **({'atencao': 'Não reconheci os nomes das colunas. Pergunte se a planilha tem uma linha com esses nomes. Tem: rode de novo com --com-nomes. Não tem: peça para a pessoa pôr uma linha no topo.'} if esconde else {}),
                         'colunas': cols, 'mapa_sugerido': {c: cab[i] for c, i in mapa.items()}})
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
+def valores(arq, aba, linha, coluna):
+    """Os valores que mais aparecem numa coluna de serviço, situação e afins. Coluna com dado de pessoa é recusada."""
+    abas = abrir(arq)
+    if aba not in abas:
+        raise Erro(f'A planilha não tem a aba "{aba}". Abas: ' + ', '.join(abas))
+    linhas, h = abas[aba], int(linha) - 1
+    cab = [texto(c) for c in linhas[h]] if 0 <= h < len(linhas) else []
+    if cab.count(coluna) != 1:
+        raise Erro('Não achei essa coluna, ou ela aparece mais de uma vez.')
+    i = cab.index(coluna)
+    de = {i: c for c, i in sugerir(cab).items()}.get(i)
+    vals = [texto(l[i]) for l in linhas[h + 1:] if i < len(l) and texto(l[i])]
+    dif = set(vals)
+    pessoal = de in ('nome', 'telefone', 'email', 'nascimento', 'observacao', 'responsavel') or SENSIVEL.search(sem_acento(coluna)) or any(parece_dado(x) and not partes_data(x) for x in dif)
+    if pessoal or (de is None and len(dif) > 30):
+        raise Erro('Essa coluna pode ter dado de pessoa. Não mostro os valores.')
+    for v in sorted(dif, key=lambda x: -vals.count(x))[:60] if len(dif) <= 2000 else list(dif)[:60]:
+        print(f'{vals.count(v)}x {v[:80]}')
+    print(f'{len(dif)} valores diferentes')
+
+
 # ---------- preparar
 
-def converter(l, idx, fmt, sep, cfg, tipo):
+def converter(l, idx, fmt, sep, cfg, tipo, ddd=''):
     r, avisos = {}, []
     for campo, i in idx.items():
         v = l[i] if i < len(l) else None
@@ -340,7 +373,7 @@ def converter(l, idx, fmt, sep, cfg, tipo):
                 return None, f'{titulo}: não é um número inteiro'
             r[campo] = int(t)
         elif classe == 'telefone':
-            r[campo], av = ler_telefone(v)
+            r[campo], av = ler_telefone(v, ddd)
             if av:
                 avisos.append(av)
         elif classe == 'servicos':
@@ -362,7 +395,7 @@ def converter(l, idx, fmt, sep, cfg, tipo):
         else:
             r[campo] = limpar(t)
             troca = cfg.get('trocar', {}).get(campo, {})
-            r[campo] = troca.get(r[campo], r[campo])
+            r[campo] = limpar(str(troca.get(r[campo], r[campo])))
     if r.get('email') and not re.fullmatch(r'[^\s@;,]+@[^\s@;,]+\.[^\s@;,]+', r['email']):
         r['email'] = ''
         avisos.append('e-mail inválido, ficou vazio')
@@ -459,7 +492,7 @@ def preparar(arq_mapa, saida):
             if campo not in campos:
                 raise Erro(f'O modelo "{tipo}" não tem o campo "{campo}". Campos: ' + ', '.join(campos))
             if cab.count(col) != 1:
-                raise Erro(f'A coluna "{col}" ' + ('aparece mais de uma vez: dê nomes diferentes.' if col in cab else 'não existe. Colunas: ' + ', '.join(c for c in cab if c)))
+                raise Erro(f'A coluna "{col}" ' + ('aparece mais de uma vez: dê nomes diferentes.' if col in cab else 'não existe. Colunas: ' + ', '.join(c for c in cab if c and not parece_dado(c))))
             idx[campo] = cab.index(col)
         if 'nome' not in idx and 'telefone' not in idx:
             raise Erro('Falta ligar a coluna do nome ou a do telefone.')
@@ -474,7 +507,7 @@ def preparar(arq_mapa, saida):
             if vazia(l):
                 continue
             lidas += 1
-            r, a = converter(l, idx, fmt, sep, cfg, tipo)
+            r, a = converter(l, idx, fmt, sep, cfg, tipo, str(fonte.get('ddd_padrao', '')))
             onde = f'{Path(fonte["arquivo"]).name}, {aba}, linha {n}'
             if r is None:
                 ruins.append((l, cab, onde, a))
@@ -628,7 +661,9 @@ def main(a):
         s.reconfigure(encoding='utf-8')
     try:
         if len(a) >= 2 and a[0] == 'ver':
-            ver(a[1:])
+            ver([x for x in a[1:] if x != '--com-nomes'], '--com-nomes' in a)
+        elif len(a) == 5 and a[0] == 'valores':
+            valores(*a[1:])
         elif len(a) == 3 and a[0] == 'preparar':
             preparar(a[1], a[2])
         elif len(a) == 2 and a[0] == 'modelos':

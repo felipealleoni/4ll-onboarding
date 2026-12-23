@@ -91,6 +91,34 @@ class T(unittest.TestCase):
         self.assertIn('Prontas: 2', roda('preparar', self.mapa(**k), str(self.d / 'a'))[1])
         self.assertIn('Prontas: 1', roda('preparar', self.mapa(**k, remover_repetidas=True), str(self.d / 'b'))[1])
 
+    def test_nao_mostra_dado_de_pessoa(self):
+        p = self.d / 's.csv'; p.write_text('Ana Prado;11999990000;ana@exemplo.com;Corte\nBia Prado;11999990001;bia@exemplo.com;Corte\n', 'utf-8')
+        s = roda('ver', str(p))[1]; self.assertIn('atencao', s)
+        for x in ('Prado', '99999', 'ana@'): self.assertNotIn(x, s)
+        self.assertNotIn('Silva', prep.mascarar('origem', 'indicação da ana@x.com, Bia Silva 11 99999-0000'))
+        self.assertEqual(prep.mascarar('email', 'ana@x.com'), 'a***@x.com')
+
+    def test_valores_da_coluna(self):
+        a = self.xlsx([['Nome', 'Serviço', 'OK?', 'CPF', 'Quem'], *[['Ana', 'Corte / Escova', 'sim' if i % 3 else 'faltou', '1', f'Pessoa {i}'] for i in range(40)]])
+        def v(c):
+            b = io.StringIO()
+            with contextlib.redirect_stdout(b): prep.valores(a, 'Sheet', '1', c)
+            return b.getvalue()
+        self.assertIn('40x Corte / Escova', v('Serviço')); self.assertIn('14x faltou', v('OK?'))
+        for c in ('Nome', 'CPF', 'Quem'): self.assertRaises(prep.Erro, v, c)
+
+    def test_ddd_padrao(self):
+        self.assertEqual(prep.ler_telefone('96666-2020', '11'), ('(11) 96666-2020', None))
+        self.assertEqual(prep.ler_telefone('96666-2020', 'x')[0], ''); self.assertEqual(prep.ler_telefone('(21) 96666-2020', '11')[0], '(21) 96666-2020')
+
+    def test_formula_escondida_no_texto(self):
+        for t in ('=  =CMD()', '+ @x', '- =1'): self.assertNotRegex(prep.limpar(t), r'^[\s=@+\-]')
+        p = self.d / 'f.csv'; p.write_text('Nome;Data;Situação\n= =1+1;15/02/2026;OK\n', 'utf-8')
+        m = self.mapa(tipo='historico', trocar={'situacao': {'OK': '=2+2'}}, fontes=[dict(arquivo=str(p), colunas=dict(nome='Nome', data='Data', situacao='Situação'))])
+        c, s = roda('preparar', m, str(self.d / 'f')); self.assertEqual(c, 0, s)
+        for l in load_workbook(self.d / 'f/base-pronta.xlsx').active.iter_rows():
+            for x in l: self.assertNotEqual(x.data_type, 'f')
+
     def test_modelos_voltam_iguais(self):
         for n, tipo in enumerate(prep.TIPOS, 1):
             a = str(RAIZ / f'modelos/modelo-{n}-{tipo}.xlsx')
