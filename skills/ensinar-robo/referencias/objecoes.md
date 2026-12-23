@@ -2,20 +2,23 @@
 
 Objeção é um sinal. "Tá caro" pode querer dizer que a pessoa comparou, que não cabe agora ou que não viu a diferença. A resposta boa depende do motivo.
 
-## Quatro movimentos, numa mensagem curta
+## Quatro movimentos, em mensagens curtas
 
 1. **Acolha** o que a pessoa disse, sem discutir.
 2. **Descubra o motivo** com uma pergunta só.
 3. **Responda ao motivo** com um fato que a empresa confirma.
 4. **Proponha um próximo passo** pequeno.
 
-Se o motivo já está claro na conversa, pule a pergunta. A mensagem tem até 3 frases e uma pergunta só.
+- **Motivo vago:** acolha e faça só a pergunta, sem argumento e sem oferta. Pergunte uma vez só. Os movimentos 3 e 4 vêm depois que a pessoa responder, mesmo que ela não conte o motivo.
+- **Motivo claro:** pule a pergunta. Acolha, responda e proponha o próximo passo na mesma mensagem.
+
+Cada mensagem tem até 3 frases e uma pergunta só.
 
 ## Os tipos
 
 | Tipo | O que costuma estar por trás | Pergunta que descobre | O que ajuda |
 |---|---|---|---|
-| `preco` | Comparou, não cabe agora ou não viu a diferença | "É o valor total ou a forma de pagar?" | O que está incluído, uma opção menor |
+| `preco` | Comparou, não cabe agora ou não viu a diferença | "Você está comparando com outra opção ou passou do que tinha planejado?" Segunda opção: "É o valor total ou a forma de pagar?" | O que está incluído, uma opção menor |
 | `vou_pensar` | Falta uma informação ou coragem de dizer não | "O que falta para você decidir?" | Uma informação, sem insistir |
 | `falar_com_alguem` | Decide junto com outra pessoa | "O que essa pessoa vai querer saber?" | Um resumo pronto para encaminhar |
 | `horario` | Não achou vaga boa ou tem pressa | "Para quando você precisa?" | Duas opções |
@@ -37,6 +40,7 @@ Disse não, pediu para parar, está irritado, veio reclamar ou o serviço não s
 - Prometer resultado.
 - Perguntar condição de saúde.
 - Oferecer desconto que o dono não autorizou.
+- Oferecer um item a mais a quem achou caro, está comparando, reclamou ou já recusou um. Uma opção menor pode.
 
 ## Montar a ficha com o dono
 
@@ -47,15 +51,20 @@ Para cada frase que ele contou:
    Ele não sabe, ou pergunta o que você sugere? Proponha só com fatos que ele já contou. Prefere pensar? Guarde a ficha com o nome e a frase, sem resposta, e anote em `pendentes`: o robô não usa a ficha até a resposta chegar.
 3. Escreva a ficha inteira, no jeito de falar da empresa: a pergunta, a resposta, o que o robô não deve dizer e quando chamar uma pessoa. Mostre e pergunte só: "Ficaria assim. Mudaria alguma coisa?"
 
+Preço costuma pedir duas fichas: "Achou caro" (`preco`), com a pergunta e a resposta para quem passou do planejado, e "Viu mais barato" (`concorrente`), com a resposta para quem comparou.
+
+"É caro?" e "quanto custa?" são perguntas de preço, não objeção. Seguem a regra de preço do item e não entram em `frases`. O dono trouxe uma delas? Explique e peça outra frase.
+
 O que evitar começa com "Não": "Não falar mal do outro salão". Se a resposta depende de foto ou arquivo, o robô chama a equipe para mandar.
 
 A ficha não leva valor em dinheiro: o preço sai da lista de itens. Condição de pagamento só se o dono confirmou, e ela também entra nas perguntas comuns.
 
 ## Exemplo
 
-O cliente diz: "tá caro, vi mais barato".
+O cliente diz: "tá caro".
 
-- **Pergunta:** "Entendo. Você está comparando com outro orçamento ou passou do que tinha planejado?"
-- **Resposta:** "Vale ver o que cada um inclui. No nosso, a lavagem e o teste de mecha já estão no valor. Quer que eu veja um horário para a avaliação?"
+- **Pergunta:** "Entendo. Você está comparando com outra opção ou passou do que tinha planejado?"
+- **Resposta, se passou do planejado** (ficha "Achou caro"): "Dá para começar pela avaliação e fazer por etapas. Quer que eu veja um horário?"
+- **Resposta, se comparou** (ficha "Viu mais barato"): "Vale ver o que cada um inclui. No nosso, a lavagem e o teste de mecha já estão no valor. Quer que eu veja um horário para a avaliação?"
 - **O que evitar:** "Não falar da qualidade do outro salão".
 - **Chamar uma pessoa:** se pedir desconto de novo.
