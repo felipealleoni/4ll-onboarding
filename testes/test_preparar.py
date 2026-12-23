@@ -100,12 +100,36 @@ class T(unittest.TestCase):
 
     def test_valores_da_coluna(self):
         a = self.xlsx([['Nome', 'Serviço', 'OK?', 'CPF', 'Quem'], *[['Ana', 'Corte / Escova', 'sim' if i % 3 else 'faltou', '1', f'Pessoa {i}'] for i in range(40)]])
-        def v(c):
+        def v(c, ok=False):
             b = io.StringIO()
-            with contextlib.redirect_stdout(b): prep.valores(a, 'Sheet', '1', c)
+            with contextlib.redirect_stdout(b): prep.valores(a, 'Sheet', '1', c, ok)
             return b.getvalue()
-        self.assertIn('40x Corte / Escova', v('Serviço')); self.assertIn('14x faltou', v('OK?'))
-        for c in ('Nome', 'CPF', 'Quem'): self.assertRaises(prep.Erro, v, c)
+        self.assertIn('40x Corte / Escova', v('Serviço')); self.assertIn('14x faltou', v('OK?', True)); self.assertRaises(prep.Erro, v, 'OK?')
+        for c in ('Nome', 'CPF', 'Quem'): self.assertRaises(prep.Erro, v, c, True)
+
+    def test_saude_e_texto_livre(self):
+        a = self.xlsx([['Nome', 'Telefone', 'Data', 'Procedimento', 'Tratamento de saúde', 'Gestante', 'Obs'], ['Ana', '11999990000', '15/02/2026', 'Corte', 'x', 'sim', 'é diabética']])
+        v = json.loads(roda('ver', a)[1])[0]; self.assertIn('texto_livre', v); self.assertNotIn('diab', str(v))
+        self.assertEqual([c['coluna'] for c in v['colunas'] if c.get('sensivel')], ['Tratamento de saúde', 'Gestante'])
+        m = v['mapa_sugerido']; self.assertEqual(m['servicos'], 'Procedimento')
+        k = lambda mm, d: roda('preparar', self.mapa(tipo='historico', fontes=[dict(arquivo=a, colunas=mm, formato_data='DMA')]), str(self.d / d))[1]
+        self.assertIn('texto livre', k(m, 'a')); m.pop('observacao'); self.assertNotIn('texto livre', k(m, 'b'))
+        self.assertIn('servicos', prep.sugerir(['Nome', 'Tratamento']))
+
+    def test_na_duvida_esconde(self):
+        a = self.xlsx([['Nome', 'Telefone', 'Indicado', 'Volta'], *[['Ana', '11999990000', 'Bia Prado' if i else 'Caio Lima', '01/02/2026'] for i in range(9)]], 'i.xlsx')
+        b = io.StringIO()
+        self.assertRaises(prep.Erro, prep.valores, a, 'Sheet', '1', 'Indicado')
+        with contextlib.redirect_stdout(b): prep.valores(a, 'Sheet', '1', 'Indicado', True)
+        self.assertNotIn('Caio', b.getvalue()); self.assertIn('1 não mostrados', b.getvalue())
+        self.assertRaises(prep.Erro, prep.valores, a, 'Sheet', '1', 'Volta')
+        for c in ('Profissional', 'Médico', 'Vendedor'):
+            a2 = self.xlsx([['Nome', 'Telefone', c], *[['Ana', '11999990000', 'Bia Prado']] * 9], 'p.xlsx')
+            self.assertRaises(prep.Erro, prep.valores, a2, 'Sheet', '1', c, True)
+        p = self.d / 'l.csv'; p.write_text('Ana Prado;Corte;Contato;11999990000\nBia Prado;Corte;x;11999990001\n', 'utf-8')
+        s = roda('ver', str(p))[1]
+        for x in ('Prado', '99999', 'Corte', 'exemplos'): self.assertNotIn(x, s)
+        c, s = roda('preparar', self.mapa(tipo='leads', fontes=[dict(arquivo=str(p), colunas=dict(nome='Nome'))]), str(self.d / 'l')); self.assertEqual(c, 1); self.assertNotIn('Prado', s)
 
     def test_ddd_padrao(self):
         self.assertEqual(prep.ler_telefone('96666-2020', '11'), ('(11) 96666-2020', None))
