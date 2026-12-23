@@ -123,6 +123,9 @@ class T(unittest.TestCase):
         with contextlib.redirect_stdout(b): prep.valores(a, 'Sheet', '1', 'Indicado', True)
         self.assertNotIn('Caio', b.getvalue()); self.assertIn('1 não mostrados', b.getvalue())
         self.assertRaises(prep.Erro, prep.valores, a, 'Sheet', '1', 'Volta')
+        for c in ('Profissional', 'Médico', 'Vendedor'):
+            a2 = self.xlsx([['Nome', 'Telefone', c], *[['Ana', '11999990000', 'Bia Prado']] * 9], 'p.xlsx')
+            self.assertRaises(prep.Erro, prep.valores, a2, 'Sheet', '1', c, True)
         p = self.d / 'l.csv'; p.write_text('Ana Prado;Corte;Contato;11999990000\nBia Prado;Corte;x;11999990001\n', 'utf-8')
         s = roda('ver', str(p))[1]
         for x in ('Prado', '99999', 'Corte', 'exemplos'): self.assertNotIn(x, s)

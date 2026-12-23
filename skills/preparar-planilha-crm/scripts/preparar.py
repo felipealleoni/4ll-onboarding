@@ -344,7 +344,7 @@ def valores(arq, aba, linha, coluna, confirmado=False):
     dif = set(vals)
     n = sem_acento(coluna)
     livre = de in ('servicos', 'interesse', 'situacao') and n in [sem_acento(x) for x in CAMPOS[de][2].split('|')]
-    if sem_nomes(cab) or SENSIVEL.search(n) or any(parece_dado(x) for x in dif) or not livre and (de in ('nome', 'telefone', 'email', 'nascimento', 'responsavel', 'observacao', 'motivo') or PESSOAL.search(n) or len(dif) > 30):
+    if sem_nomes(cab) or SENSIVEL.search(n) or any(parece_dado(x) for x in dif) or not livre and (de and de not in ('servicos', 'interesse', 'situacao', 'origem', 'etiquetas') or PESSOAL.search(n) or len(dif) > 30):
         raise Erro('Essa coluna pode ter dado de pessoa. Não mostro os valores.')
     if not livre and not confirmado:
         raise Erro('Não reconheci essa coluna. Pergunte se ela tem nome ou outro dado de pessoa. Se não tiver, rode de novo com --sem-dado-pessoal.')
