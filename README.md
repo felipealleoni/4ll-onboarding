@@ -17,3 +17,18 @@ Pega a planilha de outro sistema (Excel ou CSV) e deixa no formato de importaç�
 - O conversor não usa a internet. O Claude recebe os nomes das colunas, exemplos com nome, telefone e e-mail mascarados, e o resumo com os totais.
 
 Antes de usar, apague da planilha CPF, cartão, senha e dados de saúde.
+
+## ensinar-robo
+
+Monta com você a configuração do robô de atendimento do CRM, numa conversa: produtos e serviços com preço, o que o robô pode falar de valor, horário, perguntas comuns, jeito de falar, limites e respostas para objeções. No fim, você aprova um resumo e recebe um arquivo pronto para a 4ll aplicar no CRM.
+
+**Como usar:** precisa do Claude Code no seu computador. Peça à 4ll o comando para colar.
+
+**O que ela faz no seu computador**
+- Cria uma pasta com a configuração. Não altera nem apaga nenhum arquivo seu.
+- Se você quiser, aprende com conversas exportadas do WhatsApp. Um programa esconde nomes, telefones, e-mails, documentos e endereços antes de o Claude ler, e tenta separar as conversas que falam de saúde. Ele não é perfeito: um nome no meio de uma frase pode escapar.
+- Os programas não usam a internet.
+- Se faltar Python, pede a sua autorização antes de instalar.
+- Não liga o robô e não envia mensagem a ninguém.
+
+Empresas de saúde não usam a parte das conversas.
