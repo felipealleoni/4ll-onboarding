@@ -41,6 +41,13 @@ class Textos(unittest.TestCase):
         for tipo in (*cfg.TIPOS, *cfg.TONS, *cfg.TAMANHOS, *cfg.EMOJIS, *cfg.PAPEIS): self.assertIn(f'`{tipo}`', t)
         self.assertIn('de 5 a 480', t); self.assertIn('9999999.99', t)
 
+    def test_uma_pergunta_por_fala(self):
+        """Pergunta dupla confunde quem responde pelo chat: cada fala pronta traz uma só."""
+        for nome in ('SKILL.md', 'referencias/entrevista.md', 'referencias/conversas.md', 'referencias/objecoes.md'):
+            for fala in re.findall(r'"([^"\n]*\?)[^"\n]*"', ler(nome)):
+                self.assertEqual(fala.count('?'), 1, (nome, fala))
+                self.assertIsNone(re.search(r' e (?:como|o que|quem|quanto|quando) ', fala), (nome, fala))
+
     def test_tipos_de_objecao(self):
         linhas = re.findall(r'^\| `(\w+)` \|', ler('referencias/objecoes.md'), re.M); self.assertEqual(linhas, list(cfg.TIPOS))
 

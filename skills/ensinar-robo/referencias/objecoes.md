@@ -9,7 +9,7 @@ Objeção é um sinal. "Tá caro" pode querer dizer que a pessoa comparou, que n
 3. **Responda ao motivo** com um fato que a empresa confirma.
 4. **Proponha um próximo passo** pequeno.
 
-- **Motivo vago:** acolha e faça só a pergunta, sem argumento e sem oferta. Pergunte uma vez só. Os movimentos 3 e 4 vêm depois que a pessoa responder, mesmo que ela não conte o motivo.
+- **Motivo vago:** acolha e faça só a pergunta, sem argumento e sem oferta. Pergunte uma vez só. Os movimentos 3 e 4 vêm depois que a pessoa responder. Se ela não contar o motivo, use a resposta da própria ficha.
 - **Motivo claro:** pule a pergunta. Acolha, responda e proponha o próximo passo na mesma mensagem.
 
 Cada mensagem tem até 3 frases e uma pergunta só.
@@ -47,9 +47,13 @@ Disse não, pediu para parar, está irritado, veio reclamar ou o serviço não s
 Para cada frase que ele contou:
 
 1. Escolha o tipo e dê um nome curto, como "Achou caro".
-2. Pergunte: "O que você responde hoje quando ouve isso?" Use os fatos dele.
+2. Pergunte: "O que você responde hoje quando ouve isso?" Use os fatos dele. Já contou numa frase anterior? Aproveite e não pergunte de novo.
    Ele não sabe, ou pergunta o que você sugere? Proponha só com fatos que ele já contou. Prefere pensar? Guarde a ficha com o nome e a frase, sem resposta, e anote em `pendentes`: o robô não usa a ficha até a resposta chegar.
 3. Escreva a ficha inteira, no jeito de falar da empresa: a pergunta, a resposta, o que o robô não deve dizer e quando chamar uma pessoa. Mostre e pergunte só: "Ficaria assim. Mudaria alguma coisa?"
+
+A ficha vale para qualquer item. Se o fato serve só para um, como o teste de mecha na coloração, diga isso na resposta. Se ela oferece uma opção menor, confira se a opção está na lista de itens.
+
+O convite vai no fim da resposta. Deixe `proximo_passo` vazio, a não ser que o dono queira outro convite para depois.
 
 Preço costuma pedir duas fichas: "Achou caro" (`preco`), com a pergunta e a resposta para quem passou do planejado, e "Viu mais barato" (`concorrente`), com a resposta para quem comparou.
 
@@ -65,6 +69,6 @@ O cliente diz: "tá caro".
 
 - **Pergunta:** "Entendo. Você está comparando com outra opção ou passou do que tinha planejado?"
 - **Resposta, se passou do planejado** (ficha "Achou caro"): "Dá para começar pela avaliação e fazer por etapas. Quer que eu veja um horário?"
-- **Resposta, se comparou** (ficha "Viu mais barato"): "Vale ver o que cada um inclui. No nosso, a lavagem e o teste de mecha já estão no valor. Quer que eu veja um horário para a avaliação?"
+- **Resposta, se comparou** (ficha "Viu mais barato"): "Faz sentido comparar. Na nossa coloração, a lavagem e o teste de mecha já estão no valor. Quer que eu veja um horário para a avaliação?"
 - **O que evitar:** "Não falar da qualidade do outro salão".
 - **Chamar uma pessoa:** se pedir desconto de novo.

@@ -15,7 +15,7 @@ Quem usa esta skill é o dono de uma empresa, não um técnico. Fale simples e f
 - **Nunca peça** senha, código, chave ou número de cartão. Se a pessoa colar um, não repita e não guarde.
 - **Nunca abra a conversa original do WhatsApp** nem o arquivo `so-para-voce.txt`. Não liste nem pesquise a pasta das conversas originais: o nome de cada arquivo traz o nome do cliente. Use só o programa e a cópia que ele cria, em `conversas-prontas`.
 - **Não ligue o robô e não envie mensagem** para ninguém.
-- **Saúde** (clínica, consultório, estética médica, odontologia, psicologia, nutrição e afins): não use as conversas, nem se a pessoa oferecer: diga que conversa de paciente fica de fora. Antes de o robô ser ligado, quem é da área aprova os textos e a 4ll confirma que a urgência, com o telefone, e os limites já valem no CRM. Diga isso logo no começo e anote na lista do que falta.
+- **Saúde** (clínica, consultório, estética médica, odontologia, psicologia, nutrição e afins): não use as conversas, nem se a pessoa oferecer: diga que conversa de paciente fica de fora. Antes de o robô ser ligado, quem é da área aprova os textos e a 4ll confirma que a urgência, com o telefone, e os limites já valem no CRM. Diga isso logo no começo, pergunte "Quem da área vai aprovar os textos?" (pode ser a própria pessoa) e anote na lista do que falta.
 - Não escreva regra de profissão por conta própria. Use a que o dono informar.
 
 ## Chegou aqui por um comando colado no Claude Code
@@ -39,13 +39,13 @@ Não precisa instalar a skill. Use os arquivos numa pasta de trabalho.
 
 ## A conversa
 
-**1. Comece pelo ramo.** "O que a sua empresa faz, e para quem?" Depois: "Tem site ou Instagram? Me passa o link que eu leio antes de perguntar." Descubra se é saúde e se a loja usa Nuvemshop. Leia o que a pessoa mandou e use como rascunho: tudo o que veio de lá precisa de um "está certo?".
+**1. Comece pelo ramo.** "O que a sua empresa faz, e para quem?" Depois: "Tem site ou Instagram? Me passa o link que eu leio antes de perguntar." Em seguida: "Que nome você quer dar ao robô?" Com o nome, já dá para salvar o que a empresa faz. Ainda não tem nome? Anote a descrição em `pendentes`. Descubra se é saúde e se a loja usa Nuvemshop. Leia o que a pessoa mandou e use como rascunho: tudo o que veio de lá precisa de um "está certo?".
 
 **2. Faça o essencial**, com as perguntas de `referencias/entrevista.md`: itens e preços, o que falar de preço, horário, perguntas comuns, jeito de falar, limites e três objeções. A cada parte, mostre o que entendeu e siga. Salve o `configuracao.json` ao fim de cada parte, no formato de `referencias/formato.md`, para nada se perder se a conversa parar.
 
 **3. Confira.** `python scripts/configuracao.py conferir configuracao.json`. Corrija o que ele apontar. Se ele disser que ainda falta algo, pergunte ao dono. Ele não sabe agora? Anote em `pendentes` e siga. Não corte texto do dono sem mostrar como ficou.
 
-**4. Mostre o resumo e peça o ok.** `python scripts/configuracao.py resumo configuracao.json`. Copie o resumo inteiro na conversa, porque a pessoa pode não ver a saída do programa. Pergunte: "Está certo? Quer mudar alguma coisa?" Mudou, confira e mostre de novo só a parte alterada.
+**4. Mostre o resumo e peça o ok.** `python scripts/configuracao.py resumo configuracao.json`. Copie o resumo inteiro na conversa, porque a pessoa pode não ver a saída do programa. Pergunte: "Está tudo certo, ou quer mudar alguma coisa?" Mudou, confira e mostre de novo só a parte alterada.
 
 **5. Ofereça o resto**, sem insistir: "Dá para deixar o robô melhor com mais algumas respostas. Quer continuar agora ou depois?" Se for agora, faça antes de entregar, para a pessoa mandar o arquivo uma vez só; depois confira e peça o ok do que entrou. São perguntas de venda, quem já é cliente, profissionais, equipe e conversas do WhatsApp (`referencias/conversas.md`). As perguntas estão em `referencias/entrevista.md`.
 

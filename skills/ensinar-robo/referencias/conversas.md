@@ -37,7 +37,7 @@ Leia `conversas-prontas/medidas.json` e, no máximo, 30 conversas da pasta `conv
 
 **Jeito de falar.** Olhe as mensagens da equipe na pasta `vendeu`: cumprimento, tamanho, emoji, palavras que se repetem. Junte com as medidas: "Vocês costumam responder em 15 minutos, com frases curtas e quase sem emoji". Sugira até 3 respostas reais como exemplo, sem nome, telefone, endereço nem valor. Mensagem automática não conta como jeito de falar.
 
-**Objeções.** Para cada uma: a frase, o motivo, em quantas conversas apareceu, o que a equipe respondeu e se vendeu. O motivo só entra quando o cliente contou; senão, escreva "motivo não informado", sem deduzir. Diga sempre "em 6 das 24 conversas", nunca porcentagem. Some a mesma objeção dita de jeitos diferentes. Uma conversa conta uma vez. "É caro?" e "quanto custa?" são perguntas de preço e não contam como objeção.
+**Objeções.** Para cada uma: a frase, o motivo, em quantas conversas apareceu, o que a equipe respondeu e se vendeu. O motivo só entra quando o cliente contou; senão, escreva "motivo não informado", sem deduzir. Diga sempre "em 6 das 24 conversas", nunca porcentagem. Some a mesma objeção dita de jeitos diferentes. Quem comparou com outra empresa conta em "Viu mais barato", e não em "Achou caro". Uma conversa conta uma vez. "É caro?" e "quanto custa?" são perguntas de preço e não contam como objeção.
 
 **Sugestão.** "Sua equipe responde assim. Sugiro assim. Fica com qual?" Uma por vez, com `objecoes.md`. A resposta aprovada vira ficha.
 

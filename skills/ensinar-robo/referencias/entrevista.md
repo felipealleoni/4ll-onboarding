@@ -1,6 +1,6 @@
 # As perguntas
 
-Uma por vez, com uma pergunta só em cada mensagem. Se a resposta já veio do site ou de um arquivo, mostre e peça só a confirmação. "Não sei" e "depois eu vejo" são respostas boas: anote em `pendentes` e siga.
+Uma por vez, com uma pergunta só em cada mensagem. Se a resposta já veio do site ou de um arquivo, mostre e peça só a confirmação. "Não sei" e "depois eu vejo" são respostas boas: anote em `pendentes` e siga. Em pergunta opcional, como palavra da casa e despedida, só siga: não é pendência.
 
 ## O essencial
 
@@ -21,9 +21,9 @@ Uma por vez, com uma pergunta só em cada mensagem. Se a resposta já veio do si
 
 ### 2. O que o robô pode dizer de preço
 
-"O robô pode falar o preço de todos? Tem algum que você prefere não falar?"
+"De quais itens o robô pode falar o preço: todos, alguns ou nenhum?"
 
-Sem um sim claro, o robô não informa. Resposta vaga, como "acho que sim", não é um sim claro: pergunte de novo. Diga o que acontece quando ele não informa: não fala valor nem faixa e segue para o próximo passo. Conte também que o CRM ainda não guarda preço: a escolha fica no arquivo e passa a valer quando a 4ll avisar.
+Sem um sim claro, o robô não informa. Resposta vaga, como "acho que todos", não é um sim claro: pergunte de novo. Diga o que acontece quando ele não informa: não fala valor nem faixa e segue para o próximo passo. Conte também que o CRM ainda não guarda preço: a escolha fica no arquivo e passa a valer quando a 4ll avisar.
 
 ### 3. Horário
 
@@ -49,7 +49,7 @@ Depois, uma por vez:
 - "Mensagem curtinha ou um pouco mais explicada?"
 - "Usa emoji às vezes ou nunca?"
 - "Trata o cliente por você, ou por senhor e senhora?"
-- "Como o robô deve se chamar e como ele cumprimenta?"
+- "Como o robô cumprimenta quem chega?" Sugira uma frase com o nome dele. Sem nome ainda, pergunte antes: "Como o robô deve se chamar?"
 - "Tem palavra que é a cara da empresa?"
 - "Tem alguma que você não quer ver de jeito nenhum?"
 
@@ -62,7 +62,7 @@ Uma resposta pode servir para mais de um campo: grave em cada um e não pergunte
 - "O que o robô nunca pode prometer?" Dê dois exemplos do ramo para ajudar.
 - "Tem algo que as pessoas pedem e vocês não fazem?" Pule se ele já contou.
 - Só em profissão com conselho ou regra própria, como saúde e advocacia. Já contou uma regra? "Além disso, sua profissão tem mais alguma regra sobre o que pode ser dito para o cliente?" Senão, a mesma pergunta sem o "além disso".
-- Em saúde: "Se alguém contar uma urgência, o que o robô deve orientar?" Use as palavras do dono e peça o telefone que o robô deve passar. Grave em `negocio.urgencia` e também como pergunta comum, com o título "Urgência": as perguntas comuns já entram no CRM. Sem resposta, anote como pendente importante.
+- Em saúde: "Se alguém contar uma urgência, o que o robô deve orientar?" Use as palavras do dono e peça o telefone que o robô deve passar. Grave em `negocio.urgencia` e também como pergunta comum, com o título "Urgência": as perguntas comuns já entram no CRM. Falta o telefone? Grave a orientação nos dois lugares, sem inventar número, e anote o telefone como pendente importante: sem ele, o robô não é ligado. Não sabe nem a orientação? Também é pendente importante.
 
 ### 7. Três objeções
 
@@ -83,7 +83,7 @@ Uma resposta pode servir para mais de um campo: grave em cada um e não pergunte
 
 ### 10. Profissionais
 
-"Quem atende e o que cada um faz?" Os nomes dos serviços precisam ser os da lista.
+"Quem atende?" Depois mostre a lista de serviços e pergunte: "Quais desses cada pessoa faz?" Os nomes dos serviços precisam ser os da lista.
 
 ### 11. Equipe que usa o CRM
 
