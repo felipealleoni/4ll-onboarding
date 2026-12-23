@@ -52,8 +52,9 @@ TIPOS = {
     'leads': ('Contatos que ainda não compraram', PESSOA + ['empresa', 'entrada', 'interesse', 'valor_orcamento', 'situacao', 'motivo', 'responsavel'] + FIM),
     'tudo': ('Está tudo junto no mesmo arquivo', PESSOA + ['empresa', 'entrada', 'data', 'servicos', 'profissional', 'valor', 'primeira_visita', 'ultima_visita', 'visitas', 'total_gasto', 'interesse', 'valor_orcamento', 'situacao', 'motivo', 'responsavel'] + FIM),
 }
-SENSIVEL = re.compile(r'\b(cpf|rg|cnh|passaporte|senha|cartao|cvv|conta bancaria|pix|prontuario|diagnostico|doenca|alergia|medicamento|anamnese|cid|religiao)\b')
+SENSIVEL = re.compile(r'\b(cpf|rg|cnh|passaporte|senha|cartao|cvv|conta bancaria|pix|cartoes|senhas|prontuarios?|diagnosticos?|doencas?|alergias?|alergic[oa]|medicamentos?|medicacao|remedios?|anamnese|cid|religiao|saude|cirurgias?|gestantes?|gravida|gravidez|patologias?|comorbidades?|laudos?|sintomas?|queixas?|historico (medico|clinico)|tipo sanguineo|deficiencia)\b')
 PESSOAL = re.compile(r'\b(nome|cliente|clientes|paciente|aluno|contato|pessoa|responsavel|mae|pai|conjuge|endereco|rua|bairro|cep|documento|doc|telefone|fone|celular|email|nasc|nascimento|idade|obs|observacao|anotacao|quem)\b')
+LIVRES = ('observacao', 'motivo')
 LIMITES = {'nome': 120, 'telefone': 40, 'email': 200, 'profissional': 80}
 FORMATOS = {'DMA': 'dia/mês/ano', 'MDA': 'mês/dia/ano', 'AMD': 'ano-mês-dia'}
 HOJE = date.today()
@@ -321,6 +322,7 @@ def ver(arquivos, confirmado=False):
                              **({'sensivel': 'deixar de fora'} if sens else {'exemplos': list(dict.fromkeys(mascarar(campo, v) for v in vals[:40]))[:3]})})
             f = formato_das_datas(datas)
             out.append({'arquivo': str(Path(arq)), 'aba': aba, 'linha_cabecalho': h + 1, 'linhas': len(corpo), 'formato_data': f,
+                        **({'texto_livre': 'Há coluna de observação. Ela pode ter dado de saúde, CPF ou outra informação delicada escrita no meio do texto, e o conversor não percebe. Só ligue se a pessoa conferiu e quer trazer.'} if any(c in mapa for c in LIVRES) else {}),
                         'nomes_repetidos': sorted({c for c in cab if c and cab.count(c) > 1 and not esconde and not parece_dado(c)}),
                         **({'atencao': 'Não reconheci os nomes das colunas. Pergunte se a planilha tem uma linha com esses nomes. Tem: rode de novo com --com-nomes. Não tem: peça para a pessoa pôr uma linha no topo.'} if esconde else {}),
                         'colunas': cols, 'mapa_sugerido': {} if esconde else {c: cab[i] for c, i in mapa.items() if not parece_dado(cab[i])}})
@@ -610,6 +612,9 @@ def preparar(arq_mapa, saida):
         L += ['', 'Por que ficaram de fora:'] + [f'  {m}: {mil(n)}' for m, n in cont([x[3] for x in ruins])]
     if avisos:
         L += ['', 'Entraram com aviso:'] + [f'  {m}: {mil(n)}' for m, n in cont([x[2] for x in avisos])]
+    livres = [CAMPOS[c][0] for c in LIVRES if any(r.get(c) for r in boas)]
+    if livres:
+        L += ['', f'Atenção: entrou texto livre ({", ".join(livres)}). Confira se não há dado de saúde, CPF ou senha no meio do texto.']
     L += ['', 'Arquivos:'] + [f'  {saida / n}' for n in nomes[:2 if ruins or avisos else 1] + hoje]
     assert lidas == len(boas) + len(ruins) + tirou
     (saida / nomes[2]).write_text('\n'.join(L) + '\n', 'utf-8')

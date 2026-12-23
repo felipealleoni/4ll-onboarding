@@ -107,6 +107,15 @@ class T(unittest.TestCase):
         self.assertIn('40x Corte / Escova', v('Serviço')); self.assertIn('14x faltou', v('OK?'))
         for c in ('Nome', 'CPF', 'Quem'): self.assertRaises(prep.Erro, v, c)
 
+    def test_saude_e_texto_livre(self):
+        a = self.xlsx([['Nome', 'Telefone', 'Data', 'Procedimento', 'Tratamento de saúde', 'Gestante', 'Obs'], ['Ana', '11999990000', '15/02/2026', 'Corte', 'x', 'sim', 'é diabética']])
+        v = json.loads(roda('ver', a)[1])[0]; self.assertIn('texto_livre', v); self.assertNotIn('diab', str(v))
+        self.assertEqual([c['coluna'] for c in v['colunas'] if c.get('sensivel')], ['Tratamento de saúde', 'Gestante'])
+        m = v['mapa_sugerido']; self.assertEqual(m['servicos'], 'Procedimento')
+        k = lambda mm, d: roda('preparar', self.mapa(tipo='historico', fontes=[dict(arquivo=a, colunas=mm, formato_data='DMA')]), str(self.d / d))[1]
+        self.assertIn('texto livre', k(m, 'a')); m.pop('observacao'); self.assertNotIn('texto livre', k(m, 'b'))
+        self.assertIn('servicos', prep.sugerir(['Nome', 'Tratamento']))
+
     def test_na_duvida_esconde(self):
         a = self.xlsx([['Nome', 'Telefone', 'Indicado', 'Volta'], *[['Ana', '11999990000', 'Bia Prado' if i else 'Caio Lima', '01/02/2026'] for i in range(9)]], 'i.xlsx')
         b = io.StringIO()
