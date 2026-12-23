@@ -308,7 +308,7 @@ def ver(arquivos, confirmado=False):
             corpo = [l for l in linhas[h + 1:] if not vazia(l)]
             mapa = sugerir(cab)
             esconde = not confirmado and sem_nomes(cab)
-            de = {i: c for c, i in mapa.items()}
+            de = {} if esconde else {i: c for c, i in mapa.items()}
             cols, datas = [], []
             for i, c in enumerate(cab):
                 vals = [l[i] for l in corpo if i < len(l) and texto(l[i])]
@@ -319,7 +319,7 @@ def ver(arquivos, confirmado=False):
                 if campo and CAMPOS[campo][1] in ('data', 'nascimento'):
                     datas += vals
                 cols.append({'coluna': f'(coluna {get_column_letter(i + 1)}, nome escondido)' if c and (esconde or parece_dado(c)) else c or f'(sem nome, coluna {get_column_letter(i + 1)})', 'vira': campo, 'preenchidas': len(vals),
-                             **({'sensivel': 'deixar de fora'} if sens else {'exemplos': list(dict.fromkeys(mascarar(campo, v) for v in vals[:40]))[:3]})})
+                             **({'sensivel': 'deixar de fora'} if sens else {} if esconde else {'exemplos': list(dict.fromkeys(mascarar(campo, v) for v in vals[:40]))[:3]})})
             f = formato_das_datas(datas)
             out.append({'arquivo': str(Path(arq)), 'aba': aba, 'linha_cabecalho': h + 1, 'linhas': len(corpo), 'formato_data': f,
                         **({'texto_livre': 'Há coluna de observação. Ela pode ter dado de saúde, CPF ou outra informação delicada escrita no meio do texto, e o conversor não percebe. Só ligue se a pessoa conferiu e quer trazer.'} if any(c in mapa for c in LIVRES) else {}),
@@ -329,8 +329,8 @@ def ver(arquivos, confirmado=False):
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
 
-def valores(arq, aba, linha, coluna):
-    """Os valores de uma coluna de serviço, situação e afins. Nas outras, só os que se repetem; com dado de pessoa, nada."""
+def valores(arq, aba, linha, coluna, confirmado=False):
+    """Os valores de uma coluna de serviço ou situação. As outras, só com o ok da pessoa e só o que se repete."""
     abas = abrir(arq)
     if aba not in abas:
         raise Erro(f'A planilha não tem a aba "{aba}". Abas: ' + ', '.join(abas))
@@ -342,10 +342,12 @@ def valores(arq, aba, linha, coluna):
     de = {i: c for c, i in sugerir(cab).items()}.get(i)
     vals = [texto(l[i]) for l in linhas[h + 1:] if i < len(l) and texto(l[i])]
     dif = set(vals)
-    livre = de in ('servicos', 'interesse', 'situacao', 'origem', 'etiquetas')
     n = sem_acento(coluna)
-    if sem_nomes(cab) or SENSIVEL.search(n) or any(parece_dado(x) for x in dif) or not livre and (de or PESSOAL.search(n) or len(dif) > 30):
+    livre = de in ('servicos', 'interesse', 'situacao') and n in [sem_acento(x) for x in CAMPOS[de][2].split('|')]
+    if sem_nomes(cab) or SENSIVEL.search(n) or any(parece_dado(x) for x in dif) or not livre and (de in ('nome', 'telefone', 'email', 'nascimento', 'responsavel', 'observacao', 'motivo') or PESSOAL.search(n) or len(dif) > 30):
         raise Erro('Essa coluna pode ter dado de pessoa. Não mostro os valores.')
+    if not livre and not confirmado:
+        raise Erro('Não reconheci essa coluna. Pergunte se ela tem nome ou outro dado de pessoa. Se não tiver, rode de novo com --sem-dado-pessoal.')
     conta = Counter(vals).most_common()
     mostra = [(v, q) for v, q in conta if livre or q >= 3][:60]
     for v, q in mostra:
@@ -675,8 +677,8 @@ def main(a):
     try:
         if len(a) >= 2 and a[0] == 'ver':
             ver([x for x in a[1:] if x != '--com-nomes'], '--com-nomes' in a)
-        elif len(a) == 5 and a[0] == 'valores':
-            valores(*a[1:])
+        elif len(a) in (5, 6) and a[0] == 'valores' and a[5:] in ([], ['--sem-dado-pessoal']):
+            valores(*a[1:5], confirmado=len(a) == 6)
         elif len(a) == 3 and a[0] == 'preparar':
             preparar(a[1], a[2])
         elif len(a) == 2 and a[0] == 'modelos':

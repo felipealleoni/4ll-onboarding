@@ -38,7 +38,7 @@ A pessoa copiou o comando na tela Importar do CRM, com o link desta página. Nã
 
 **2. Olhe a planilha.** `python scripts/preparar.py ver "ARQUIVO"` (precisa de Python com openpyxl; pelo link do CRM, o conversor é o `preparar.py` que você baixou). O resultado traz abas, linha do cabeçalho, colunas, exemplos mascarados, formato das datas e uma sugestão de ligação das colunas. Se vier `atencao`, a linha dos nomes não foi reconhecida e o conteúdo fica escondido: faça a pergunta indicada.
 
-Precisa saber o que tem numa coluna de serviço ou situação? `python scripts/preparar.py valores "ARQUIVO" "ABA" LINHA_DO_CABECALHO "COLUNA"`. Ele recusa coluna com dado de pessoa. Não escreva outro script para abrir a planilha.
+Precisa saber o que tem numa coluna de serviço ou situação? `python scripts/preparar.py valores "ARQUIVO" "ABA" LINHA_DO_CABECALHO "COLUNA"`. Se ele não reconhecer a coluna, pergunte à pessoa se ali tem nome ou outro dado de alguém; só com um não, repita com `--sem-dado-pessoal`. Não escreva outro script para abrir a planilha.
 
 **3. Escolha o modelo.** São os mesmos botões da tela Importar do CRM:
 
