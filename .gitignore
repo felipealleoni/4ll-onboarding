@@ -1,0 +1,7 @@
+__pycache__/
+.venv/
+*.csv
+base-pronta.xlsx
+linhas-para-conferir.xlsx
+resumo.txt
+mapa.json
