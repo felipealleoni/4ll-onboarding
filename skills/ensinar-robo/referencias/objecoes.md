@@ -44,7 +44,7 @@ Para cada frase que ele contou:
 
 1. Escolha o tipo e dê um nome curto, como "Achou caro".
 2. Pergunte: "O que você responde hoje quando ouve isso?" Use os fatos dele.
-   Ele não sabe, ou pergunta o que você sugere? Proponha só com fatos que ele já contou.
+   Ele não sabe, ou pergunta o que você sugere? Proponha só com fatos que ele já contou. Prefere pensar? Guarde a ficha com o nome e a frase, sem resposta, e anote em `pendentes`: o robô não usa a ficha até a resposta chegar.
 3. Escreva a ficha inteira, no jeito de falar da empresa: a pergunta, a resposta, o que o robô não deve dizer e quando chamar uma pessoa. Mostre e pergunte só: "Ficaria assim. Mudaria alguma coisa?"
 
 O que evitar começa com "Não": "Não falar mal do outro salão". Se a resposta depende de foto ou arquivo, o robô chama a equipe para mandar.

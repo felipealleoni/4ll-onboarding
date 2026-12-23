@@ -28,6 +28,10 @@
     {
       "titulo": "Convênios",
       "conteudo": "Atendimento particular, com recibo para reembolso."
+    },
+    {
+      "titulo": "Urgência",
+      "conteudo": "Dor forte, sangramento ou inchaço: ligue 192 ou procure um pronto atendimento, e avise a clínica."
     }
   ],
   "horario": {
@@ -81,7 +85,7 @@
       "Resultado do tratamento"
     ],
     "regras_profissao": "Não dar diagnóstico nem indicar remédio. Dúvida clínica vai para a equipe.",
-    "urgencia": "Dor forte, sangramento ou inchaço: orientar a procurar pronto atendimento e avisar a equipe na hora.",
+    "urgencia": "Dor forte, sangramento ou inchaço: orientar a ligar 192 ou procurar pronto atendimento, e avisar a equipe na hora.",
     "proximo_passo": "Marcar a consulta de avaliação."
   },
   "objecoes": [

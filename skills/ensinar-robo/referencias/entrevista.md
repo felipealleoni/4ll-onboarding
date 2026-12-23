@@ -1,6 +1,6 @@
 # As perguntas
 
-Uma por vez. Se a resposta já veio do site ou de um arquivo, mostre e peça só a confirmação. "Não sei" e "depois eu vejo" são respostas boas: anote em `pendentes` e siga.
+Uma por vez, com uma pergunta só em cada mensagem. Se a resposta já veio do site ou de um arquivo, mostre e peça só a confirmação. "Não sei" e "depois eu vejo" são respostas boas: anote em `pendentes` e siga.
 
 ## O essencial
 
@@ -8,8 +8,9 @@ Uma por vez. Se a resposta já veio do site ou de um arquivo, mostre e peça só
 
 "Me manda sua lista de serviços ou produtos com preço. Pode ser foto, PDF, planilha, link ou só ir falando."
 
+- Primeiro peça a lista inteira. Depois pergunte só o que faltou, um assunto por vez para todos os itens: "Quanto tempo dura cada um?".
 - De cada item: nome, uma descrição curta com o que está incluído, preço, se é fixo ou "a partir de", quanto tempo dura e de quanto em quanto tempo a pessoa costuma voltar. Duração e retorno só quando fizer sentido.
-- Escreva você a descrição, com o que o dono contou, e mostre a lista inteira de uma vez para ele corrigir.
+- Escreva você a descrição, com o que o dono contou, e mostre a lista inteira de uma vez para ele corrigir. Não complete com o que ele não disse, nem quem atende.
 - "Uns 200": pergunte "Posso colocar 'a partir de R$ 200,00' ou prefere que o robô não fale o valor?"
 - "A combinar" ou "depende": deixe sem preço. Isso é uma resposta, não vai para `pendentes`.
 - Contou o valor e pediu para o robô não falar: pergunte se pode guardar o preço no cadastro, sem o robô informar. Não quer nem guardar? Deixe sem preço.
@@ -42,7 +43,7 @@ O CRM guarda uma faixa por dia, da abertura ao fechamento. Pergunte se fecha par
 
 ### 5. Jeito de falar
 
-Escreva três respostas para "Quanto custa?", usando um item do dono: uma formal, uma próxima e uma direta. Pergunte "Qual parece mais com a sua empresa?", sem dizer qual você prefere. Se o item não pode ter o valor falado, as três dizem isso. Guarde a escolhida em `voz.exemplos`, sem o valor.
+Escreva três respostas para "Quanto custa?", usando um item do dono: uma formal, uma próxima e uma direta. Pergunte "Qual parece mais com a sua empresa?", sem dizer qual você prefere. Se o item não pode ter o valor falado, as três dizem isso. Guarde a escolhida em `voz.exemplos`, sem o valor, e avise: "No arquivo ela fica sem o preço, porque o preço sai da lista".
 
 Depois, uma por vez:
 - "Mensagem curtinha ou um pouco mais explicada?"
@@ -56,14 +57,16 @@ O robô não finge ser gente. O cumprimento não pode dizer que ele é uma pesso
 
 ### 6. Limites
 
+Uma resposta pode servir para mais de um campo: grave em cada um e não pergunte de novo. "Não dou diagnóstico" é regra da profissão e também algo que o robô não promete.
+
 - "O que o robô nunca pode prometer?" Dê dois exemplos do ramo para ajudar.
-- "Tem algo que as pessoas pedem e vocês não fazem?"
-- Só em profissão com conselho ou regra própria, como saúde e advocacia: "Sua profissão tem alguma regra sobre o que pode ser dito para o cliente?"
+- "Tem algo que as pessoas pedem e vocês não fazem?" Pule se ele já contou.
+- Só em profissão com conselho ou regra própria, como saúde e advocacia. Já contou uma regra? "Além disso, sua profissão tem mais alguma regra sobre o que pode ser dito para o cliente?" Senão, a mesma pergunta sem o "além disso".
 - Em saúde: "Se alguém contar uma urgência, o que o robô deve orientar?" Use as palavras do dono e peça o telefone que o robô deve passar. Grave em `negocio.urgencia` e também como pergunta comum, com o título "Urgência": as perguntas comuns já entram no CRM. Sem resposta, anote como pendente importante.
 
 ### 7. Três objeções
 
-"Quais são as três frases que você mais ouve antes de perder uma venda?" Monte cada ficha com `objecoes.md` e peça o ok de uma por vez.
+"Quais são as três frases que você mais ouve antes de perder uma venda?" Monte cada ficha com `objecoes.md` e peça o ok de uma por vez. Não sabe o que responder ainda? Guarde a ficha sem a resposta e anote em `pendentes`.
 
 ## O resto, quando a pessoa quiser
 

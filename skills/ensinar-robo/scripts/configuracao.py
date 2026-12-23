@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Confere o arquivo com a configuração do robô e escreve o resumo para o dono.
 
-  python configuracao.py conferir ARQUIVO    lista o que precisa de ajuste
+  python configuracao.py conferir ARQUIVO    lista o que precisa de ajuste e o que falta do essencial
   python configuracao.py resumo ARQUIVO      mostra tudo em português, para o dono aprovar
 
 Só lê o arquivo. Não usa internet. Quem decide o que entra no CRM é o servidor; aqui é uma ajuda.
@@ -37,8 +37,23 @@ EMOJIS = {'nunca': 'sem emoji', 'as_vezes': 'emoji às vezes'}
 PAPEIS = {'membro': 'Membro', 'vendedor': 'Vendedor'}
 DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado']
 
-NUMERO = r'(?:(?<![\d.,])\d[\d.,]*|um|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|quatrocentos|quinhentos|mil)'
-DINHEIRO = re.compile(rf'\b(?:R|US)?\$|\b{NUMERO}\s*(?:mil\s+)?(?:reais|real|contos?|pilas?)\b|(?<![\d,.])\d[\d.]*,\d\d(?!\d|\s*(?:%|(?:mm?|cm|km|kg|g|ml|l|m2|m²)\b))', re.I)
+NUMERO = r'(?:(?<![\d.,])\d[\d.,]*|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|quatrocentos|quinhentos|mil)'
+VALOR = r'(?<![\d.,])\d[\d.,]{0,12}'
+UNIDADE = r'(?:%|por cento|x\b|vez|min|hs?\b|hor|dia|seman|m[eê]s|ano|sess|pessoa|ite[mn]|pe[çc]a|mm?\b|cm|km|metro|kg|g\b|ml|quadra)'
+DEPOIS_DO_VALOR = r'(?=\s*(?:$|[;!?)]|,(?!\s*\d)|(?:no (?:pix|dinheiro|cart[aã]o)|[àa] vista|cada|o|com|mais)\b|por (?!cento)))'
+DINHEIRO = re.compile('|'.join((
+    r'\b(?:R|US)?\$',
+    rf'\b(?:{NUMERO}|um)\s*(?:mil\s+)?(?:reais|contos?|pilas?)\b',
+    rf'\b(?!1\s){NUMERO}\s*(?:mil\s+)?real\b',
+    r'\b(?:1|um)\s+real\b(?=\s*(?:$|[.,;:!?)]|(?:de|a|por|em|no|na|cada|mais|e)\b))',  # "um real diferencial" não é valor
+    r'(?<![\d,.])\d[\d.]*,\d\d(?!\d|\s*(?:%|(?:mm?|cm|km|kg|g|ml|l|m2|m²)\b))',
+    # Valor sem a palavra "reais": "custa 150", "sai por 90", "a partir de 350", "3x de 90", "150 no pix".
+    rf'\b(?:cust(?:a|am|ou|ava)|cobr(?:o|a|am|amos)|pre[çc]o|valor)(?::\s*|\s+)(?:(?:é|de|por|em|uns|umas|só|apenas|cerca|a|partir|torno)\s+){{0,4}}{VALOR}(?!\d|\s*{UNIDADE})',
+    rf'\b(?:sai|saem|fica|ficam|por)\s+(?:(?:por|uns|umas|só|apenas)\s+){{0,2}}(?=\d\d){VALOR}(?!\d){DEPOIS_DO_VALOR}',
+    rf'\ba partir de\s+(?!(?:19|20)\d\d\b)(?=\d{{3}}|\d\.\d){VALOR}(?!\d){DEPOIS_DO_VALOR}',
+    rf'\b\d{{1,2}}\s*(?:x|vezes)\s+(?:iguais\s+)?de\s+{VALOR}(?!\d|\s*{UNIDADE})',
+    rf'(?=(?<![\d.,])\d\d){VALOR}(?!\d)\s*(?:no (?:pix|dinheiro)|[àa] vista)\b',
+)), re.I)
 ESCONDIDO = re.compile(r'\[(?:nome|telefone|e-mail|link|perfil|chave|cnpj|cpf|documento|cartão|cep|endereço|número|data)\]', re.I)
 EMAIL = re.compile(r'[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+')
 HORA = re.compile(r'(?:[01]\d|2[0-3]):[0-5]\d')
@@ -47,6 +62,10 @@ ESCOLHAS = ('tom', 'tamanho', 'emoji', 'revisar_em')  # não são texto livre: f
 
 class Erro(Exception):
     pass
+
+
+class ComPonto(float):
+    """Número escrito com ponto de milhar, como 1.200, que o arquivo leria como 1,20."""
 
 
 def igual(nome):
@@ -105,7 +124,9 @@ def sim_ou_nao(v, campo, erros):
 
 
 def preco(v, campo, erros):
-    if type(v) not in (int, float) or not 0.01 <= v <= PRECO_MAX or round(v, 2) != v:
+    if isinstance(v, ComPonto):
+        erros.append((campo, f'tem ponto de milhar: escreva {v * 1000:.0f}, sem o ponto'))
+    elif type(v) not in (int, float) or not 0.01 <= v <= PRECO_MAX or round(v, 2) != v:
         erros.append((campo, 'precisa ser um número maior que zero, com até 2 casas, como 1200 ou 89.9'))
 
 
@@ -210,7 +231,7 @@ ARQUIVO = objeto({
         'tipo': opcao(*TIPOS), 'nome': sem_valor('objecoes.nome'), 'frases': lista(sem_valor('objecoes.frases.texto'), 'objecoes.frases', minimo=1),
         'pergunta': sem_valor('objecoes.pergunta'), 'resposta': sem_valor('objecoes.resposta'), 'nao_dizer': sem_valor('objecoes.nao_dizer'),
         'proximo_passo': sem_valor('objecoes.proximo_passo'), 'chamar_pessoa': sem_valor('objecoes.chamar_pessoa'),
-    }, ['tipo', 'nome', 'frases', 'resposta']), 'objecoes', unico='nome'),
+    }, ['tipo', 'nome']), 'objecoes', unico='nome'),
     'pendentes': lista(texto()),
 }, ['versao'])
 
@@ -244,6 +265,26 @@ def validar(obj):
             if all(isinstance(h, str) and HORA.fullmatch(h) for h in horas) and horas[0] >= horas[1]:
                 erros.append((f'horario.janelas[{i}].fim', 'precisa ser depois do início'))
     return erros
+
+
+def faltas(obj):
+    """O que ainda não foi respondido do essencial. Não é erro: a pessoa pode entregar assim. Supõe um arquivo já conferido."""
+    robo, voz, negocio, horario = (obj.get(k) or {} for k in ('robo', 'voz', 'negocio', 'horario'))
+    titulos = ' '.join(igual(b['titulo']) for b in obj.get('base_conhecimento') or [])
+    urgencia = negocio.get('urgencia')
+    objecoes = obj.get('objecoes') or []
+    return [frase for falta, frase in [
+        (not (robo.get('nome') or '').strip(), 'o nome do robô'),
+        (not obj.get('procedimentos') and 'produto' not in titulos, 'os produtos e serviços (na loja com Nuvemshop, a pergunta comum "Produtos e preços")'),
+        (not horario.get('janelas'), 'o horário de atendimento'),
+        (not titulos, 'as perguntas comuns'),
+        (not all(voz.get(k) for k in ('tom', 'tamanho', 'emoji')), 'o jeito de falar: tom, tamanho das mensagens e emoji'),
+        (not negocio.get('nunca_prometer'), 'o que o robô nunca pode prometer'),
+        (not objecoes, 'as objeções que o robô vai ouvir'),
+        *[(not o.get(k), f'{frase} a objeção "{o["nome"]}"') for o in objecoes for k, frase in (('frases', 'como o cliente fala'), ('resposta', 'a resposta para'))],
+        (urgencia and not re.search(r'\d{3}', urgencia), 'o telefone que o robô passa em caso de urgência'),
+        (urgencia and 'urgencia' not in titulos, 'a pergunta comum "Urgência", com a mesma orientação'),
+    ] if falta]
 
 
 # ---------- resumo
@@ -315,7 +356,8 @@ def resumo(obj):
     objecoes = []
     for o in obj.get('objecoes') or []:
         objecoes.append(o['nome'])
-        objecoes += ['  ' + l for l in (campo(o, 'frases', 'O cliente diz'), campo(o, 'pergunta', 'O robô pergunta'), campo(o, 'resposta', 'O robô responde'), campo(o, 'nao_dizer', 'Cuidado'),
+        objecoes += ['  ' + l for l in (campo(o, 'frases', 'O cliente diz'), campo(o, 'pergunta', 'O robô pergunta'),
+                                        campo(o, 'resposta', 'O robô responde') or 'O robô responde: falta definir. Até lá, ele não usa esta ficha.', campo(o, 'nao_dizer', 'Cuidado'),
                                         campo(o, 'proximo_passo', 'Próximo passo'), campo(o, 'chamar_pessoa', 'Chama uma pessoa')) if l]
     parte('OBJEÇÕES', objecoes)
     parte('PROFISSIONAIS', [p['nome'] + (': ' + ', '.join(p['procedimentos']) if p.get('procedimentos') else '') + (' (desativado)' if p.get('ativo') is False else '')
@@ -326,8 +368,10 @@ def resumo(obj):
 
 
 def ler(caminho):
+    def decimal(escrito):
+        return (ComPonto if re.fullmatch(r'\d{1,3}\.\d{3}', escrito) else float)(escrito)
     try:
-        return json.loads(Path(caminho).read_bytes().decode('utf-8-sig'))
+        return json.loads(Path(caminho).read_bytes().decode('utf-8-sig'), parse_float=decimal)
     except OSError:
         raise Erro('não consegui abrir o arquivo') from None
     except (ValueError, RecursionError):
@@ -351,7 +395,11 @@ def main(a):
         for campo, motivo in erros:
             print(f'- {campo}: {motivo}')
         return 1
-    print(resumo(obj) if a[0] == 'resumo' else 'Tudo certo.')
+    if a[0] == 'resumo':
+        print(resumo(obj))
+        return 0
+    falta = faltas(obj)
+    print('\n- '.join([f'Nada errado. Ainda falta ({len(falta)}):'] + falta) if falta else 'Tudo certo.')
     return 0
 
 

@@ -126,6 +126,7 @@ class Esconder(unittest.TestCase):
             ('JOÃO, tudo bem? Joao!', 'João Lima'): '[nome], tudo bem? [nome]!',
             ('Lima chegou', 'João Lima'): '[nome] chegou',
             ('oi', '+55 11 91234-5678'): 'oi',
+            ('moro em São Paulo com a Paula, na Rua São Paulo, 15', ''): 'moro em São Paulo com a [nome], na [endereço]',
             ('A gente abre às 9h, 10h ou 11h30. São 3 sessões', 'A'): 'A gente abre às 9h, 10h ou 11h30. São 3 sessões',
             # contato com o serviço na frente, com duas pessoas, com acento separado da letra
             ('maria, seu corte ficou pronto', 'Corte Maria'): '[nome], seu corte ficou pronto',
@@ -281,6 +282,13 @@ class Preparar(Base):
         self.assertIn('Qual destes nomes é o da empresa?', dito); self.assertIn('S*** U***', dito); self.assertNotIn('Studio', dito); self.assertFalse((self.d / 's').exists())
         m, _ = self.preparar('--equipe', 'Studio Um', '--equipe', 'studio dois'); self.assertEqual(m['vendeu']['conversas'], 8)
         codigo, dito = self.rodar('preparar', self.d / 'c', self.d / 's2', '--equipe', 'Loja X'); self.assertEqual(codigo, 1); self.assertIn('não achei', dito)
+
+    def test_cliente_repetido_nao_vira_empresa(self):
+        for grupo, emp in (('vendeu', 'Studio Um'), ('nao-vendeu', 'Studio Dois')): self.conversa('Ana Prado', grupo, emp=emp)
+        codigo, dito = self.rodar('ver', self.d / 'c'); self.assertEqual(codigo, 0); self.assertIn('Qual destes nomes', dito); self.assertNotIn('Ana Prado', dito)
+        codigo, dito = self.rodar('preparar', self.d / 'c', self.d / 's'); self.assertEqual(codigo, 1); self.assertNotIn('Ana Prado', dito)
+        (self.d / 'c/nao-vendeu/Conversa do WhatsApp com Ana Prado.txt').rename(self.d / 'c/vendeu/Conversa do WhatsApp com Ana Prado (1).txt')
+        self.assertNotIn('Ana Prado', self.rodar('ver', self.d / 'c')[1])
 
     def test_original_intacto(self):
         self.dez(); antes = {p: p.read_bytes() for p in (self.d / 'c').rglob('*.txt')}; self.preparar()

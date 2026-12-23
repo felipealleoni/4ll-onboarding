@@ -25,8 +25,8 @@ Monta com você a configuração do robô de atendimento do CRM, numa conversa: 
 **Como usar:** precisa do Claude Code no seu computador. Peça à 4ll o comando para colar.
 
 **O que ela faz no seu computador**
-- Cria uma pasta com a configuração. Não altera nem apaga nenhum arquivo seu.
-- Se você quiser, aprende com conversas exportadas do WhatsApp. Um programa esconde nomes, telefones, e-mails, documentos e endereços antes de o Claude ler, e tenta separar as conversas que falam de saúde. Ele não é perfeito: um nome no meio de uma frase pode escapar.
+- Cria uma pasta com a configuração. Não altera os arquivos que já são seus.
+- Se você quiser, aprende com conversas exportadas do WhatsApp. Um programa esconde nomes, telefones, e-mails, documentos e endereços antes de o Claude ler, e tenta separar as conversas que falam de saúde. Ele não é perfeito: um nome no meio de uma frase pode escapar. A lista das conversas que ficaram de fora fica na sua pasta, só para você.
 - Os programas não usam a internet.
 - Se faltar Python, pede a sua autorização antes de instalar.
 - Não liga o robô e não envia mensagem a ninguém.

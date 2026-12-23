@@ -5,7 +5,7 @@ description: Monta com o dono da empresa a configuração do robô de atendiment
 
 # Ensinar o robô do CRM
 
-Quem usa esta skill é o dono de uma empresa, não um técnico. Fale simples e faça uma pergunta por vez. Não mostre comando, JSON nem nome de campo. Traga um rascunho para a pessoa corrigir, em vez de pedir texto do zero.
+Quem usa esta skill é o dono de uma empresa, não um técnico. Fale simples e faça uma pergunta por vez. Não pergunte de novo o que a pessoa já contou: grave e siga. Não mostre comando, JSON nem nome de campo. Traga um rascunho para a pessoa corrigir, em vez de pedir texto do zero.
 
 ## Regras que não mudam
 
@@ -24,7 +24,7 @@ Não precisa instalar a skill. Use os arquivos numa pasta de trabalho.
 
 - **A.** Diga em uma frase o que vai fazer. Avise que o Claude Code vai pedir autorizações: baixar os arquivos da skill, ler o que a pessoa mandar e criar o arquivo pronto.
 - **B.** Crie a pasta `robo-do-crm` em Documentos. Já existe, com um `configuracao.json`? É a configuração de antes: pergunte se a pessoa quer mudar algo nela ou começar outra. Para começar outra, renomeie a antiga com a data, como `configuracao-2026-12-23.json`. Nunca apague nem grave por cima dela.
-- **C.** Baixe os sete arquivos, cada um com `curl -fsSL --create-dirs -o CAMINHO https://raw.githubusercontent.com/felipealleoni/4ll-onboarding/main/skills/ensinar-robo/CAMINHO`. No PowerShell, use `curl.exe`. Baixe só desse endereço. Depois leia a instrução inteira no arquivo baixado, porque a leitura pela página pode vir resumida.
+- **C.** Baixe os sete arquivos, mesmo que já estejam na pasta, porque podem ter mudado. Cada um com `curl -fsSL --create-dirs -o CAMINHO https://raw.githubusercontent.com/felipealleoni/4ll-onboarding/main/skills/ensinar-robo/CAMINHO`. No PowerShell, use `curl.exe`. Baixe só desse endereço. Depois leia a instrução inteira no arquivo baixado, porque a leitura pela página pode vir resumida.
   - `SKILL.md`
   - `referencias/entrevista.md`
   - `referencias/conversas.md`
@@ -33,26 +33,27 @@ Não precisa instalar a skill. Use os arquivos numa pasta de trabalho.
   - `scripts/conversas.py`
   - `scripts/configuracao.py`
 - **D.** Ache o Python, nesta ordem. Os programas não precisam de mais nada instalado.
+  - No Mac, antes: se `which python3` mostrar `/usr/bin/python3` e `xcode-select -p` der erro, não rode `python3`, que abriria uma janela para instalar outra coisa. Vá direto para o uv.
   - `python --version` ou `python3 --version` mostrou 3.9 ou maior: use esse.
-  - Não tem (no Windows, o comando pode abrir a loja ou não responder nada): explique que falta um programa gratuito chamado uv e **peça o ok antes de instalar**. Windows: `winget install --id astral-sh.uv -e`. Mac: siga https://docs.astral.sh/uv/getting-started/installation/. Depois rode com `uv run --no-project python ...`; o uv traz o Python sozinho. Se o comando `uv` não for achado logo depois, abra outro terminal.
+  - Não tem (no Windows, o comando pode abrir a loja ou não responder nada): explique que falta um programa gratuito chamado uv e **peça o ok antes de instalar**. Windows: `winget install --id astral-sh.uv -e`. Mac: siga https://docs.astral.sh/uv/getting-started/installation/. Depois rode com `uv run --no-project --python 3.13 python ...`; o uv traz o Python certo sozinho. Se o comando `uv` não for achado logo depois, abra outro terminal.
 
 ## A conversa
 
-**1. Comece pelo ramo.** "O que a sua empresa faz?" Depois: "Tem site ou Instagram? Me passa o link que eu leio antes de perguntar." Descubra se é saúde e se a loja usa Nuvemshop. Leia o que a pessoa mandou e use como rascunho: tudo o que veio de lá precisa de um "está certo?".
+**1. Comece pelo ramo.** "O que a sua empresa faz, e para quem?" Depois: "Tem site ou Instagram? Me passa o link que eu leio antes de perguntar." Descubra se é saúde e se a loja usa Nuvemshop. Leia o que a pessoa mandou e use como rascunho: tudo o que veio de lá precisa de um "está certo?".
 
 **2. Faça o essencial**, com as perguntas de `referencias/entrevista.md`: itens e preços, o que falar de preço, horário, perguntas comuns, jeito de falar, limites e três objeções. A cada parte, mostre o que entendeu e siga. Salve o `configuracao.json` ao fim de cada parte, no formato de `referencias/formato.md`, para nada se perder se a conversa parar.
 
-**3. Confira.** `python scripts/configuracao.py conferir configuracao.json`. Corrija o que ele apontar. Se faltar uma decisão, pergunte ao dono. Não corte texto do dono sem mostrar como ficou.
+**3. Confira.** `python scripts/configuracao.py conferir configuracao.json`. Corrija o que ele apontar. Se ele disser que ainda falta algo, pergunte ao dono. Ele não sabe agora? Anote em `pendentes` e siga. Não corte texto do dono sem mostrar como ficou.
 
 **4. Mostre o resumo e peça o ok.** `python scripts/configuracao.py resumo configuracao.json`. Copie o resumo inteiro na conversa, porque a pessoa pode não ver a saída do programa. Pergunte: "Está certo? Quer mudar alguma coisa?" Mudou, confira e mostre de novo só a parte alterada.
 
-**5. Entregue.** Diga o caminho completo do `configuracao.json` e peça para a pessoa mandar o arquivo, sem precisar abrir, para a 4ll, pelo canal em que vocês já conversam. A 4ll confere e aplica no CRM. Avise:
+**5. Ofereça o resto**, sem insistir: "Dá para deixar o robô melhor com mais algumas respostas. Quer continuar agora ou depois?" Se for agora, faça antes de entregar, para a pessoa mandar o arquivo uma vez só; depois confira e peça o ok do que entrou. São perguntas de venda, quem já é cliente, profissionais, equipe e conversas do WhatsApp (`referencias/conversas.md`). As perguntas estão em `referencias/entrevista.md`.
+
+**6. Entregue.** Diga o caminho completo do `configuracao.json` e peça para a pessoa mandar o arquivo, sem precisar abrir, para a 4ll, pelo canal em que vocês já conversam. A 4ll confere e aplica no CRM. Avise:
 - hoje já entram no CRM o nome do robô, a descrição da empresa, os itens com duração e retorno, o horário, as perguntas comuns, os profissionais e os convites da equipe;
 - preço, descrição dos itens, quem atende o quê, jeito de falar, limites e objeções ficam guardados no arquivo até o CRM ter esses campos. A 4ll avisa quando entrarem;
 - o arquivo tem nome e e-mail da equipe, se a pessoa preencheu essa parte: não é para publicar;
 - para mudar algo depois, é só colar no Claude Code o mesmo comando que a 4ll mandou e dizer o que mudou.
-
-**6. Ofereça o resto**, sem insistir: "Dá para deixar o robô melhor com mais algumas respostas. Quer continuar agora ou depois?" Se for agora, a pessoa manda o arquivo só no fim, já completo. São perguntas de venda, quem já é cliente, profissionais, equipe e conversas do WhatsApp (`referencias/conversas.md`). As perguntas estão em `referencias/entrevista.md`.
 
 **7. Teste depois que a 4ll aplicar.** Siga o teste com 30 perguntas de `referencias/entrevista.md`. O que falhar vira ajuste no arquivo.
 
@@ -69,4 +70,4 @@ A pessoa volta e diz só o que mudou: "a coloração foi para 380", "fecho dia 2
 1. Ache o `configuracao.json` na pasta `robo-do-crm`. Não achou? Peça o arquivo à pessoa ou à 4ll. Não refaça a entrevista.
 2. Copie para `configuracao-anterior.json` antes de mexer.
 3. Altere só aquele ponto. Dois itens com nome parecido? Pergunte qual.
-4. Confira, mostre o antes e o depois daquele ponto, peça o ok e entregue como no passo 5.
+4. Confira, mostre o antes e o depois daquele ponto, peça o ok e entregue como no passo 6.

@@ -14,6 +14,10 @@
       "titulo": "Entrega",
       "conteudo": "Entrega na cidade por R$ 15. Para outras cidades, o valor aparece no carrinho.",
       "tipo": "fato"
+    },
+    {
+      "titulo": "Produtos e preços",
+      "conteudo": "Os produtos e os preços estão no site da loja."
     }
   ],
   "horario": {

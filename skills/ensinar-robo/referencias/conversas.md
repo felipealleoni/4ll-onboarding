@@ -21,7 +21,7 @@ Não liste essa pasta, não pesquise nela e não abra os arquivos. Peça só o c
 
 ## 3. Rode o programa
 
-`python scripts/conversas.py ver "PASTA"` mostra quantas conversas há e o nome da empresa nelas.
+`python scripts/conversas.py ver "PASTA"` mostra quantas conversas há e o nome da empresa nelas. Confirme com a pessoa: "A empresa aparece como X, certo?"
 
 `python scripts/conversas.py preparar "PASTA" "conversas-prontas"` cria a cópia com os dados escondidos, dentro de `robo-do-crm`.
 

@@ -18,7 +18,7 @@ O arquivo se chama `configuracao.json`. O dono não precisa ver este formato: el
 | `procedimentos` | lista de produtos e serviços | 300 itens |
 | `procedimentos.nome` | obrigatório, sem repetir | 80 letras |
 | `procedimentos.descricao` | o que é, sem preço | 300 letras |
-| `procedimentos.preco` | número, como `350` ou `89.9`; sem preço, `null` | de 0.01 a 9999999.99 |
+| `procedimentos.preco` | número, como `350` ou `89.9`, sem ponto de milhar; sem preço, `null` | de 0.01 a 9999999.99 |
 | `procedimentos.preco_tipo` | `fixo` ou `a_partir_de` | |
 | `procedimentos.robo_informa_valor` | `true` só com um sim claro do dono e com preço | |
 | `procedimentos.duracao_min` | minutos, número inteiro | de 5 a 480 |
@@ -50,7 +50,7 @@ O arquivo se chama `configuracao.json`. O dono não precisa ver este formato: el
 | `negocio.nunca_prometer` | o que o robô não pode prometer | 10 itens de 160 letras |
 | `negocio.nao_atende` | o que a empresa não faz | 300 letras |
 | `negocio.por_que` | por que escolhem a empresa | 300 letras |
-| `negocio.urgencia` | o que fazer em urgência | 300 letras |
+| `negocio.urgencia` | o que fazer em urgência, com o telefone | 300 letras |
 | `negocio.regras_profissao` | regras da profissão, ditas pelo dono | 500 letras |
 | `negocio.ja_cliente` | situações de quem já é cliente | 6 itens |
 | `negocio.ja_cliente.situacao` | obrigatório, como "Quer remarcar" | 60 letras |
@@ -61,9 +61,9 @@ O arquivo se chama `configuracao.json`. O dono não precisa ver este formato: el
 | `objecoes` | fichas de objeção | 20 itens |
 | `objecoes.tipo` | obrigatório: `preco`, `vou_pensar`, `falar_com_alguem`, `horario`, `concorrente`, `confianca`, `medo` ou `outra` | |
 | `objecoes.nome` | obrigatório, sem repetir | 60 letras |
-| `objecoes.frases` | como o cliente fala; pelo menos uma | 6 itens de 120 letras |
+| `objecoes.frases` | como o cliente fala | 6 itens de 120 letras |
 | `objecoes.pergunta` | a pergunta que descobre o motivo | 160 letras |
-| `objecoes.resposta` | obrigatório, aprovada pelo dono | 400 letras |
+| `objecoes.resposta` | aprovada pelo dono; sem ela, a ficha fica guardada e o robô não usa | 400 letras |
 | `objecoes.nao_dizer` | o que evitar, começando com "Não" | 200 letras |
 | `objecoes.proximo_passo` | o convite que vem depois | 160 letras |
 | `objecoes.chamar_pessoa` | quando passar para alguém da equipe | 160 letras |

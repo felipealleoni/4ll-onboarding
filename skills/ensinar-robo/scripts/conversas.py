@@ -167,6 +167,7 @@ DITO = re.compile(rf'(?i:\bmeu nome (?:é|eh|e)|\bme chamo|\bsou [ao]|\baqui (?:
 CUMPRIMENTO = re.compile(rf"(?i:\b(?:oi+|ol[aá]|opa|bom dia|boa tarde|boa noite|obrigad[oa]|valeu|tchau)),? ({NOME}(?: {SOBRENOME})*)(?= ?(?:[,.!?;:]|$|[^\w\s]))", re.M)
 PEDE_NOME = re.compile(r'(?i)\b(?:seu|teu) nome\b|\bnome completo\b|\bcomo (?:voc[eê]|vc) se chama|\bcom quem (?:eu )?(?:falo|estou falando)')
 PALAVRA = re.compile(r"(?<![\w\[])[^\W\d_]+(?![\w\]])")
+CIDADE = re.compile(r'\bs[ãa]o paulo\b', re.I)  # tem nome de gente dentro
 SEQUENCIA = re.compile(rf'\[nome\](?: (?:d[aeo]s? )?(?:\[nome\]|{SOBRENOME}))+')
 LIGACAO = {'da', 'de', 'do', 'das', 'dos'}
 # Nomes comuns no Brasil. Ficam fora os que também são palavra do dia a dia, como Rosa, Clara, Marco (março) e Domingos.
@@ -263,7 +264,7 @@ def esconder(texto, nomes, ditos=frozenset()):
     texto = DATA_ESCRITA.sub(data_antiga, DATA.sub(data_antiga, DINHEIRO.sub(guardar, alisar(texto))))
     for padrao, marca in TROCAS:
         texto = padrao.sub(marca, texto)
-    texto = DITO.sub(lambda m: m[0][:m.start(1) - m.start()] + '[nome]', texto)
+    texto = DITO.sub(lambda m: m[0][:m.start(1) - m.start()] + '[nome]', CIDADE.sub(guardar, texto))
 
     contato = {p for nome in nomes for p in palavras_do_nome(nome)}
     some = (contato - COMUNS) | ditos | NOMES_COMUNS
@@ -311,6 +312,12 @@ class Conversa:
     saude: bool = False
 
 
+def contato(c):
+    """O nome do cliente, que o WhatsApp põe no nome do arquivo. O "(1)" é de quem baixou duas vezes."""
+    m = NOME_NO_ARQUIVO.match(c.caminho.stem)
+    return re.sub(r' ?\(\d+\)$', '', m[1]) if m else ''
+
+
 def normal(nome):
     return ' '.join(sem_acento(nome).split()) or nome
 
@@ -354,7 +361,8 @@ def achar_equipe(conversas, ditos):
         if pedidos - {normal(a) for a in autores}:
             raise Erro('não achei esse nome nas conversas: confira como a empresa aparece no WhatsApp')
         return {a for a in autores if normal(a) in pedidos}
-    nomes = nomes_da_equipe(lidas)
+    clientes = {normal(contato(c)) for c in conversas}
+    nomes = [n for n in nomes_da_equipe(lidas) if normal(n) not in clientes]
     if len(nomes) != 1:
         lista = '\n'.join(f'  {mascarar(a)} (em {n} de {len(lidas)} conversas)' for a, n in autores.most_common(6))
         raise Erro(f'Qual destes nomes é o da empresa? Pode ser mais de um.\n{lista}\nRode de novo com --equipe "NOME", escrito por inteiro.')
@@ -378,8 +386,7 @@ def separar(c, equipe):
 
 
 def escrever(c, equipe):
-    no_arquivo = NOME_NO_ARQUIVO.match(c.caminho.stem)
-    nomes = sorted({m.autor for m in c.mensagens} - equipe) + ([no_arquivo[1]] if no_arquivo else [])
+    nomes = sorted({m.autor for m in c.mensagens} - equipe) + [contato(c)]
     ditos = nomes_ditos(c.mensagens, equipe)
     primeiro, linhas = c.mensagens[0].quando.date(), [CABECALHO]
     for m in c.mensagens:
